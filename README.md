@@ -17,11 +17,11 @@ This makes it unusable in application development if you need to track progress 
 ## Features
 
 - Synchronize files and folders
-- Support for local files and folders included in this project (see [LocalProvider](https://github.com/fathzer/sync4j/blob/main/src/main/java/com/fathzer/sync4j/file/LocalProvider.java))
-- Support for memory files and folders included in this project (see [MemoryFileProvider](https://github.com/fathzer/sync4j/blob/main/src/main/java/com/fathzer/sync4j/memory/MemoryFileProvider.java))
+- Support for local files and folders included in this project (see [LocalProvider](https://github.com/sync4j/sync4j/blob/main/src/main/java/com/fathzer/sync4j/file/LocalProvider.java))
+- Support for memory files and folders included in this project (see [MemoryFileProvider](https://github.com/sync4j/sync4j/blob/main/src/main/java/com/fathzer/sync4j/memory/MemoryFileProvider.java))
 - Support for remote files and folders:
     Currently there's only one remote provider supported:
-    - [pCloud](https://www.pcloud.com/) -> [pCloudProvider](https://github.com/fathzer/sync4j-pcloud)
+    - [pCloud](https://www.pcloud.com/) -> [pCloudProvider](https://github.com/sync4j/sync4j-pcloud)
 
 ## Requirements
 
@@ -45,7 +45,7 @@ If you need to use a provider other than local or memory, you should add the cor
 
 Here are some basic examples.  
 Please have a look at the [javadoc](https://www.javadoc.io/doc/com.fathzer/sync4j) for more details about configuration and available functionnalities.  
-Please note that these examples requires the [pCloud provider](https://github.com/fathzer/sync4j-pcloud).
+Please note that these examples requires the [pCloud provider](https://github.com/sync4j/sync4j-pcloud).
 
 Copy a file from pCloud to a local folder:
 ```java
@@ -140,5 +140,5 @@ To implement your own provider, you should:
 - Optionally, ship a [FileProviderFactory](https://github.com/sync4j/sync4j/blob/main/src/main/java/com/fathzer/sync4j/FileProviderFactory.java), declared in `META-INF/services/com.fathzer.sync4j.FileProviderFactory`. It creates your provider from a configuration object (`FileProviderFactory<T>`, `T` is a class, a `record` for instance, whose properties are the settings of your provider, like `record PCloudConfig(Zone zone, String token)`), so that programs driven by a configuration file, like [sync4j-config](https://github.com/sync4j/sync4j-config), can use it as soon as your library is on their classpath, without depending on it. The providers of this library (`local` and `memory`) ship their factory.
 - Respect the contract described in the `FileProvider` javadoc: `Folder.mkdir` is idempotent, `Folder.copy` overwrites, errors are reported with the right exception type (`RetryableIOException`, `FileNotFoundException`, `FileAlreadyExistsException`...), and the provider does not retry by itself. Declare `isStronglyConsistent()` if your storage guarantees that an operation is visible as soon as it returns.
 
-An example of a non trivial provider is the [pCloudProvider](https://github.com/fathzer/sync4j-pcloud).
+An example of a non trivial provider is the [pCloudProvider](https://github.com/sync4j/sync4j-pcloud).
 
