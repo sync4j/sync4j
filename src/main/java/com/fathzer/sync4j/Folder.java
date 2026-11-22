@@ -67,11 +67,11 @@ public interface Folder extends Entry {
      * Check if a file name is valid.
      * @param fileName the file name to check
      * @throws NullPointerException if the file name is null
-     * @throws IllegalArgumentException if the file name is empty or contains path separator
+     * @throws IllegalArgumentException if the file name is empty, <code>.</code>, <code>..</code> or contains a path separator
      */
     default void checkFileName(@Nonnull String fileName) {
-        if (fileName.trim().isEmpty() || fileName.contains("/")) {
-            throw new IllegalArgumentException("File name (" + fileName + ") cannot be empty or contain path separator");
+        if (fileName.trim().isEmpty() || fileName.contains("/") || FileProvider.isRelativeName(fileName)) {
+            throw new IllegalArgumentException("File name (" + fileName + ") cannot be empty, . or .., or contain path separator");
         }
     }
 }

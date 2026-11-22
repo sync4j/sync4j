@@ -130,9 +130,20 @@ public interface FileProvider extends AutoCloseable {
     Entry get(@Nonnull String path) throws IOException;
 
     /**
+     * Tests if a name designates a folder relatively to another one (<code>.</code> or <code>..</code>) instead of an entry.
+     * @param name the name
+     * @return true if it is <code>.</code> or <code>..</code>
+     */
+    static boolean isRelativeName(@Nonnull String name) {
+        return ".".equals(name) || "..".equals(name);
+    }
+
+    /**
      * Checks if the path is valid.
      * <br>This method is a helper to validate the path before fetching the entry in {@link #get(String)}.
-     * <br>By default, this method throws an IllegalArgumentException if the path contains an empty file name.
+     * <br>By default, this method throws an IllegalArgumentException if the path contains an empty file name, <code>.</code> or <code>..</code>:
+     * a path designates an entry under the root of the provider, it can't go out of it.
+     * A provider whose file names can be <code>.</code> or <code>..</code> (some object stores, for instance) can override this method.
      * @param path the path to check
      * @return the list of file names in the path (excluding the root folder)
      * @throws IllegalArgumentException if the path is invalid
@@ -149,6 +160,9 @@ public interface FileProvider extends AutoCloseable {
         result.forEach(part -> {
             if (part.isEmpty()) {
                 throw new IllegalArgumentException("Path cannot contain empty file names but is "+path);
+            }
+            if (isRelativeName(part)) {
+                throw new IllegalArgumentException("Path cannot contain . or .. but is "+path);
             }
         });
         return result;

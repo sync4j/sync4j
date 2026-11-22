@@ -35,7 +35,7 @@ Import with Maven:
 <dependency>
     <groupId>com.fathzer</groupId>
     <artifactId>sync4j</artifactId>
-    <version>0.0.2</version>
+    <version>0.0.3</version>
 </dependency>
 ```
 
@@ -138,7 +138,7 @@ To implement your own provider, you should:
 - Implement the [Folder](https://github.com/sync4j/sync4j/blob/main/src/main/java/com/fathzer/sync4j/Folder.java) interface.
 - Implement the [File](https://github.com/sync4j/sync4j/blob/main/src/main/java/com/fathzer/sync4j/File.java) interface.
 - Optionally, ship a [FileProviderFactory](https://github.com/sync4j/sync4j/blob/main/src/main/java/com/fathzer/sync4j/FileProviderFactory.java), declared in `META-INF/services/com.fathzer.sync4j.FileProviderFactory`. It creates your provider from a configuration object (`FileProviderFactory<T>`, `T` is a class, a `record` for instance, whose properties are the settings of your provider, like `record PCloudConfig(Zone zone, String token)`), so that programs driven by a configuration file, like [sync4j-config](https://github.com/sync4j/sync4j-config), can use it as soon as your library is on their classpath, without depending on it. The providers of this library (`local` and `memory`) ship their factory.
-- Respect the contract described in the `FileProvider` javadoc: `Folder.mkdir` is idempotent, `Folder.copy` overwrites, errors are reported with the right exception type (`RetryableIOException`, `FileNotFoundException`, `FileAlreadyExistsException`...), and the provider does not retry by itself. Declare `isStronglyConsistent()` if your storage guarantees that an operation is visible as soon as it returns.
+- Respect the contract described in the `FileProvider` javadoc: `Folder.mkdir` is idempotent, `Folder.copy` overwrites, errors are reported with the right exception type (`RetryableIOException`, `FileNotFoundException`, `FileAlreadyExistsException`...), and the provider does not retry by itself. A path designates an entry under the root of the provider: it can't go out of it (`.` and `..` are refused by the default `checkPath` and `Folder.checkFileName`, and `LocalProvider` also checks that the resolved path is under its root). Declare `isStronglyConsistent()` if your storage guarantees that an operation is visible as soon as it returns.
 
 An example of a non trivial provider is the [pCloudProvider](https://github.com/sync4j/sync4j-pcloud).
 

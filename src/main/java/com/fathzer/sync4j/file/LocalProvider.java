@@ -47,7 +47,8 @@ public class LocalProvider extends AbstractFileProvider {
      */
     public LocalProvider(Path rootPath) {
         super(true, List.of(HashAlgorithm.values()), false);
-        this.rootPath = rootPath.toAbsolutePath();
+        // Normalized, so that the paths of the entries can be compared with it (see resolve)
+        this.rootPath = rootPath.toAbsolutePath().normalize();
         if (!Files.isDirectory(this.rootPath)) {
             throw new IllegalArgumentException("Root path (" + rootPath + ") must be a directory");
         }
@@ -64,7 +65,24 @@ public class LocalProvider extends AbstractFileProvider {
         if (path.startsWith("/")) {
             path = path.substring(1);
         }
-        return new LocalFile(rootPath.resolve(path), this);
+        return new LocalFile(resolve(rootPath, path), this);
+    }
+
+    /**
+     * Resolves a path against a folder of the provider, and checks that the result is under the root of the provider.
+     * <br>The names are checked before (see {@link #checkPath(String)} and {@link com.fathzer.sync4j.Folder#checkFileName(String)}), but the file system
+     * can have other ways to go out of a folder (for instance <code>C:</code> or <code>\..</code> on Windows): the result is checked too.
+     * @param folder a folder of the provider
+     * @param relative the relative path
+     * @return the normalized path
+     * @throws IllegalArgumentException if the path is not under the root of the provider
+     */
+    Path resolve(Path folder, String relative) {
+        final Path result = folder.resolve(relative).normalize();
+        if (!result.startsWith(rootPath)) {
+            throw new IllegalArgumentException("Path (" + relative + ") is not under the root of the provider");
+        }
+        return result;
     }
 
     void checkWriteable() throws IOException {

@@ -148,7 +148,7 @@ class LocalFile implements File, Folder {
         checkFileName(fileName);
         Objects.requireNonNull(content, "Content cannot be null");
 
-        final Path targetPath = path.resolve(fileName);
+        final Path targetPath = provider.resolve(path, fileName);
 
         try (InputStream in = progressListener != null
                 ? new ProgressInputStream(content.getInputStream(), progressListener)
@@ -172,7 +172,7 @@ class LocalFile implements File, Folder {
     public Folder mkdir(String folderName) throws IOException {
         provider.checkWriteable();
         checkFileName(folderName);
-        final Path targetPath = path.resolve(folderName);
+        final Path targetPath = provider.resolve(path, folderName);
         try {
             Files.createDirectory(targetPath);
         } catch (FileAlreadyExistsException e) {
