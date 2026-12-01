@@ -27,7 +27,8 @@ public class LocalProvider extends AbstractFileProvider {
 
     static {
         try {
-            Path path = Files.createTempFile("sync4j", "test");
+            // Safe: createTempFile creates a new file, only accessible to its owner on POSIX systems
+            Path path = Files.createTempFile("sync4j", "test"); // NOSONAR
             try {
                 FileTime creationTime = FileTime.fromMillis(123456789);
                 Files.setAttribute(path, CREATION_TIME, creationTime);
