@@ -7,7 +7,6 @@ import java.io.IOException;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 
 import com.fathzer.sync4j.Entry;
 import com.fathzer.sync4j.File;
@@ -75,7 +74,7 @@ class DeleteFileTaskTest {
     void testExecuteWithIOException() throws IOException {
         // Given
         IOException expectedException = new IOException("Delete failed");
-        Mockito.doThrow(expectedException).when(target).delete();
+        doThrow(expectedException).when(target).delete();
         DeleteTask task = new DeleteTask(context, target);
         
         // When/Then

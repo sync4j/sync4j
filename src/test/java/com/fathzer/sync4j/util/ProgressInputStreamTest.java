@@ -34,18 +34,14 @@ class ProgressInputStreamTest {
     }
     
     @Test
-    void testConstructorSendsInitialProgress() {
+    void testConstructorSendsInitialProgress() throws IOException {
         AtomicLong progress = new AtomicLong(5);
         LongConsumer listener = progress::set;
         
-        try {
-            try (InputStream inputStream = new ByteArrayInputStream(new byte[0])) {
-                try (ProgressInputStream progressStream = new ProgressInputStream(inputStream, listener)) {
-                    // Do nothing, jsut test the constructor
-                }
+        try (InputStream inputStream = new ByteArrayInputStream(new byte[0])) {
+            try (ProgressInputStream progressStream = new ProgressInputStream(inputStream, listener)) {
+                // Do nothing, jsut test the constructor
             }
-        } catch (IOException e) {
-            fail("Should not throw IOException: " + e.getMessage());
         }
         
         assertEquals(0, progress.get(), "Initial progress should be 0");
@@ -139,20 +135,16 @@ class ProgressInputStreamTest {
         try (ProgressInputStream progressStream = new ProgressInputStream(mockInputStream, listener)) {
             int available = progressStream.available();
             assertEquals(testData.length, available, "Available bytes should match test data length");
-        } catch (IOException e) {
-            fail("Should not throw IOException: " + e.getMessage());
         }
     }
     
     @Test
-    void testMarkSupported() {
+    void testMarkSupported() throws IOException {
         InputStream markSupportedStream = new ByteArrayInputStream(testData);
         LongConsumer listener = bytes -> {};
         
         try (ProgressInputStream progressStream = new ProgressInputStream(markSupportedStream, listener)) {
             assertTrue(progressStream.markSupported(), "Should support mark if delegate supports it");
-        } catch (IOException e) {
-            fail("Should not throw IOException: " + e.getMessage());
         }
     }
     
@@ -293,8 +285,6 @@ class ProgressInputStreamTest {
             // Progress should not be updated after EOF read
             long lastProgress = progressUpdates.get(progressUpdates.size() - 1);
             assertEquals(testData.length, lastProgress, "Progress should not change after EOF");
-        } catch (IOException e) {
-            fail("Should not throw IOException: " + e.getMessage());
         }
     }
 }

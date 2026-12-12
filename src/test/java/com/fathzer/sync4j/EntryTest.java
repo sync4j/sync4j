@@ -1,13 +1,14 @@
 package com.fathzer.sync4j;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 
 class EntryTest {
     private Entry fileEntry;
@@ -16,15 +17,15 @@ class EntryTest {
     
     @BeforeEach
     void setUp() {
-        fileEntry = Mockito.mock(File.class, Mockito.CALLS_REAL_METHODS);
-        Mockito.when(fileEntry.isFile()).thenReturn(true);
-        Mockito.when(fileEntry.isFolder()).thenReturn(false);
-        folderEntry = Mockito.mock(Folder.class, Mockito.CALLS_REAL_METHODS);
-        Mockito.when(folderEntry.isFile()).thenReturn(false);
-        Mockito.when(folderEntry.isFolder()).thenReturn(true);
-        nonExistingEntry = Mockito.mock(Entry.class, Mockito.CALLS_REAL_METHODS);
-        Mockito.when(nonExistingEntry.isFile()).thenReturn(false);
-        Mockito.when(nonExistingEntry.isFolder()).thenReturn(false);
+        fileEntry = mock(File.class, CALLS_REAL_METHODS);
+        when(fileEntry.isFile()).thenReturn(true);
+        when(fileEntry.isFolder()).thenReturn(false);
+        folderEntry = mock(Folder.class, CALLS_REAL_METHODS);
+        when(folderEntry.isFile()).thenReturn(false);
+        when(folderEntry.isFolder()).thenReturn(true);
+        nonExistingEntry = mock(Entry.class, CALLS_REAL_METHODS);
+        when(nonExistingEntry.isFile()).thenReturn(false);
+        when(nonExistingEntry.isFolder()).thenReturn(false);
     }
     
     @Test
@@ -55,15 +56,15 @@ class EntryTest {
     @Test
     void testGetPath() throws IOException {
         // Start building a file entry
-        Entry root = Mockito.mock(Folder.class, Mockito.CALLS_REAL_METHODS);
+        Entry root = mock(Folder.class, CALLS_REAL_METHODS);
         when(root.getName()).thenReturn("");
         when(root.getParent()).thenReturn(null);
 
-        Entry aFolder = Mockito.mock(Folder.class, Mockito.CALLS_REAL_METHODS);
+        Entry aFolder = mock(Folder.class, CALLS_REAL_METHODS);
         when(aFolder.getName()).thenReturn("folder");
         when(aFolder.getParent()).thenReturn(root);
         
-        Entry aFile = Mockito.mock(File.class, Mockito.CALLS_REAL_METHODS);
+        Entry aFile = mock(File.class, CALLS_REAL_METHODS);
         when(aFile.getName()).thenReturn("file.txt");
         when(aFile.getParent()).thenReturn(aFolder);
 
