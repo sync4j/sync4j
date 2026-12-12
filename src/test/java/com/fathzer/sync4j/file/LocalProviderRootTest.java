@@ -24,8 +24,10 @@ class LocalProviderRootTest {
             // The names are checked before, but the file system can have other ways to go out of a folder (on Windows, for instance): the result is checked too
             assertThrows(IllegalArgumentException.class, () -> provider.resolve(provider.rootPath, ".."));
             assertThrows(IllegalArgumentException.class, () -> provider.resolve(provider.rootPath, "a/../../other"));
-            assertThrows(IllegalArgumentException.class, () -> provider.resolve(provider.rootPath.resolve("a"), "../../other"));
-            assertThrows(IllegalArgumentException.class, () -> provider.resolve(provider.rootPath, tmp.resolve("other").toString()));
+            final Path subFolder = provider.rootPath.resolve("a");
+            assertThrows(IllegalArgumentException.class, () -> provider.resolve(subFolder, "../../other"));
+            final String outside = tmp.resolve("other").toString();
+            assertThrows(IllegalArgumentException.class, () -> provider.resolve(provider.rootPath, outside));
         }
     }
 
