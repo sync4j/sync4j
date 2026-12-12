@@ -14,6 +14,7 @@ public class ProgressInputStream extends InputStream {
     private final InputStream delegate;
     private final LongConsumer listener;
     private long bytesRead;
+    private long markedBytesRead;
 
     /**
      * Creates a new ProgressInputStream.
@@ -73,14 +74,14 @@ public class ProgressInputStream extends InputStream {
     @Override
     public synchronized void mark(int readlimit) {
         delegate.mark(readlimit);
+        markedBytesRead = bytesRead;
     }
 
     @Override
     public synchronized void reset() throws IOException {
         delegate.reset();
-        // Update bytesRead based on the new position if possible
-        // Note: This is an approximation as we can't get the exact position from the stream
-        bytesRead = Math.max(0, bytesRead - delegate.available());
+        // Back to the progress at the last mark, or to 0 if there was no mark
+        bytesRead = markedBytesRead;
         listener.accept(bytesRead);
     }
 
