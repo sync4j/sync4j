@@ -3,6 +3,7 @@ package com.fathzer.sync4j.util;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.ByteArrayInputStream;
+import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -33,18 +34,14 @@ class ProgressInputStreamTest {
     }
     
     @Test
-    void testConstructorSendsInitialProgress() {
+    void testConstructorSendsInitialProgress() throws IOException {
         AtomicLong progress = new AtomicLong(5);
         LongConsumer listener = progress::set;
         
-        try {
-            try (InputStream inputStream = new ByteArrayInputStream(new byte[0])) {
-                try (ProgressInputStream progressStream = new ProgressInputStream(inputStream, listener)) {
-                    // Do nothing, jsut test the constructor
-                }
+        try (InputStream inputStream = new ByteArrayInputStream(new byte[0])) {
+            try (ProgressInputStream progressStream = new ProgressInputStream(inputStream, listener)) {
+                // Do nothing, jsut test the constructor
             }
-        } catch (IOException e) {
-            fail("Should not throw IOException: " + e.getMessage());
         }
         
         assertEquals(0, progress.get(), "Initial progress should be 0");
@@ -138,20 +135,16 @@ class ProgressInputStreamTest {
         try (ProgressInputStream progressStream = new ProgressInputStream(mockInputStream, listener)) {
             int available = progressStream.available();
             assertEquals(testData.length, available, "Available bytes should match test data length");
-        } catch (IOException e) {
-            fail("Should not throw IOException: " + e.getMessage());
         }
     }
     
     @Test
-    void testMarkSupported() {
+    void testMarkSupported() throws IOException {
         InputStream markSupportedStream = new ByteArrayInputStream(testData);
         LongConsumer listener = bytes -> {};
         
         try (ProgressInputStream progressStream = new ProgressInputStream(markSupportedStream, listener)) {
             assertTrue(progressStream.markSupported(), "Should support mark if delegate supports it");
-        } catch (IOException e) {
-            fail("Should not throw IOException: " + e.getMessage());
         }
     }
     
@@ -174,15 +167,61 @@ class ProgressInputStreamTest {
             // Reset to marked position
             progressStream.reset();
             
+            assertEquals(bytesRead, progressUpdates.get(progressUpdates.size() - 1).longValue(),
+                "Progress should be back to its value at mark");
+
             // Read again from marked position
             int resetBytesRead = progressStream.read(buffer);
-            
+
             assertTrue(bytesRead > 0, "Initial read should succeed");
             assertTrue(moreBytesRead > 0, "Second read should succeed");
             assertTrue(resetBytesRead > 0, "Read after reset should succeed");
+            assertEquals(bytesRead + resetBytesRead, progressUpdates.get(progressUpdates.size() - 1).longValue(),
+                "Progress should go on from its value at mark");
         }
     }
-    
+
+    @Test
+    void testResetWithoutMark() throws IOException {
+        List<Long> progressUpdates = new ArrayList<>();
+        LongConsumer listener = progressUpdates::add;
+
+        // A ByteArrayInputStream that was never marked is reset to its beginning
+        try (ProgressInputStream progressStream = new ProgressInputStream(mockInputStream, listener)) {
+            assertEquals(5, progressStream.read(new byte[5]));
+            progressStream.reset();
+
+            assertEquals(0, progressUpdates.get(progressUpdates.size() - 1).longValue());
+        }
+    }
+
+    @Test
+    void testFailedResetKeepsProgress() throws IOException {
+        List<Long> progressUpdates = new ArrayList<>();
+        LongConsumer listener = progressUpdates::add;
+        // A FilterInputStream over a stream without mark support can't be reset
+        InputStream noMarkStream = new FilterInputStream(mockInputStream) {
+            @Override
+            public boolean markSupported() {
+                return false;
+            }
+
+            @Override
+            public synchronized void reset() throws IOException {
+                throw new IOException("mark/reset not supported");
+            }
+        };
+
+        try (ProgressInputStream progressStream = new ProgressInputStream(noMarkStream, listener)) {
+            assertEquals(5, progressStream.read(new byte[5]));
+            progressStream.mark(100);
+            assertThrows(IOException.class, progressStream::reset);
+            assertEquals(5, progressStream.read(new byte[5]));
+
+            assertEquals(List.of(0L, 5L, 10L), progressUpdates);
+        }
+    }
+
     @Test
     void testClose() throws IOException {
         LongConsumer listener = bytes -> {};
@@ -246,8 +285,6 @@ class ProgressInputStreamTest {
             // Progress should not be updated after EOF read
             long lastProgress = progressUpdates.get(progressUpdates.size() - 1);
             assertEquals(testData.length, lastProgress, "Progress should not change after EOF");
-        } catch (IOException e) {
-            fail("Should not throw IOException: " + e.getMessage());
         }
     }
 }

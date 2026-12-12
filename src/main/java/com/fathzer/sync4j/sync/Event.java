@@ -17,7 +17,7 @@ import jakarta.annotation.Nullable;
  */
 public class Event {
     private final Action action;
-    private Status status;
+    private final Status status;
     
     Event (@Nonnull Action action, @Nonnull Status status) {
         this.action = Objects.requireNonNull(action);
